@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TARTAM SINEMATIK PRO+</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial;background:#000;overflow:hidden}
+.screen{width:100vw;height:100vh;position:absolute;display:none}
+.active{display:block}
+
+/* NAV */
+.global-nav{
+position:fixed;
+top:15px;
+right:20px;
+display:flex;
+gap:15px;
+z-index:9999;
+}
+.nav-icon{width:45px;cursor:pointer}
+
+/* START */
+#startScreen{
+background:url("assets/BG_AWAL.png") center/cover no-repeat;
+position:relative;
+}
+#judulAwal{
+position:absolute;
+top:6%;
+left:50%;
+transform:translateX(-50%);
+width:40%;
+pointer-events:auto;
+}
+.centerBtn{
+position:absolute;
+left:50%;
+transform:translateX(-50%);
+width:18%;
+cursor:pointer;
+}
+#btnPlay{bottom:26%}
+#btnInfo{bottom:12%}
+#btnGuide{bottom:19%}
+
+/* ================= PETUNJUK ================= */
+#guideScreen{
+background:url("assets/BG_AWAL.png") center/cover no-repeat;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+.guideCard{
+width:70%;
+background:rgba(0,0,0,0.85);
+padding:50px;
+border-radius:30px;
+border:3px solid gold;
+box-shadow:0 0 40px gold;
+text-align:center;
+}
+.guideCard h2{
+font-size:40px;
+margin-bottom:25px;
+color:gold;
+text-shadow:0 0 20px gold;
+}
+.guideCard p{
+font-size:20px;
+margin-bottom:15px;
+line-height:1.6;
+}
+
+/* CLASS */
+#classScreen{
+background:url("assets/pilihan_kelas.png") center/cover no-repeat;
+position:relative;
+}
+#judulKelas{
+position:absolute;
+top:5%;
+left:50%;
+transform:translateX(-50%);
+width:30%;
+}
+.kelasBtn{
+position:absolute;
+left:50%;
+transform:translateX(-50%);
+width:18%;
+cursor:pointer;
+}
+#k3{top:35%}
+#k4{top:47%}
+#k5{top:59%}
+#k6{top:71%}
+
+/* GAME */
+#gameScreen{
+background:url("assets/BG_GAME.png") center/cover no-repeat;
+position:relative;
+overflow:hidden;
+}
+#rope{
+position:absolute;
+left:calc(50% - 800px);
+width:1600px;
+top:415px;
+height:480px;
+z-index:5;
+transition:transform .4s ease;
+}
+.player{
+position:absolute;
+top:518px;
+width:260px;
+transition:transform .4s ease;
+z-index:4;
+}
+#anakKiri{left:15%}
+#anakKanan{right:15%}
+
+.splitContainer{
+position:absolute;
+bottom:4%;
+width:100%;
+display:flex;
+justify-content:space-between;
+padding:0 5%;
+z-index:20;
+}
+.playerArea{
+width:45%;
+padding:15px;
+border-radius:20px;
+background:rgba(0,0,40,.95);
+border:2px solid gold;
+color:white;
+}
+.question{
+font-weight:bold;
+margin-bottom:10px;
+text-align:center;
+}
+.options{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+justify-content:center;
+}
+.options button{
+width:45%;
+padding:10px;
+border-radius:12px;
+border:2px solid gold;
+background:#1e3c72;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+/* ================= WIN SCREEN ================= */
+#winScreen{
+background:url("assets/menang.png") center/cover no-repeat;
+position:relative;
+color:white;
+}
+
+#judulMenang{
+position:absolute;
+top:6%;
+left:50%;
+transform:translateX(-50%);
+width:40%;
+opacity:0; /* transparan */
+cursor:pointer;
+}
+
+.scoreTeam{
+position:absolute;
+top:65%;
+width:280px;
+height:100px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:60px;
+font-weight:bold;
+color:white;
+text-shadow:0 0 20px gold;
+pointer-events:none;
+}
+#score1{left:18%}
+#score2{right:18%}
+
+#winnerText{
+position:absolute;
+top:30%;
+left:50%;
+transform:translateX(-50%);
+font-size:44px;
+font-weight:bold;
+text-shadow:0 0 30px gold;
+}
+
+.winBtn{
+position:absolute;
+width:250px;
+height:auto;
+cursor:pointer;
+border:none;
+outline:none;
+background:none;
+-webkit-tap-highlight-color: transparent;
+}
+
+#playAgain{
+bottom:10%;
+left:25%;
+transform:translateX(-50%);
+}
+
+#exitGame{
+bottom:10%;
+left:75%;
+transform:translateX(-50%);
+}
+
+
+/* INFO */
+#infoScreen{
+background:url("assets/bg_info.png") center/cover no-repeat;
+color:white;
+text-align:center;
+padding-top:80px;
+}
+.infoCard{
+width:70%;
+margin:20px auto;
+background:rgba(0,0,0,0.8);
+padding:40px;
+border-radius:25px;
+border:3px solid gold;
+box-shadow:0 0 30px rgba(255,215,0,0.6);
+}
+#fotoKemas{
+width:180px;
+border-radius:50%;
+border:4px solid gold;
+margin-bottom:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="global-nav">
+<img src="assets/home.png" class="nav-icon" onclick="goHome()">
+<img src="assets/audio.png" class="nav-icon" onclick="toggleAudio()">
+<img src="assets/zoom.png" class="nav-icon" onclick="toggleFullScreen()">
+</div>
+
+<audio id="bgm" src="assets/bg_music.mp3" loop></audio>
+
+<!-- START -->
+<div id="startScreen" class="screen active">
+<img src="assets/judul.png" id="judulAwal">
+<img src="assets/mulai.png" id="btnPlay" class="centerBtn" onclick="show('classScreen')">
+<img src="assets/petunjuk.png" id="btnGuide" class="centerBtn" onclick="show('guideScreen')">
+<img src="assets/info.png" id="btnInfo" class="centerBtn" onclick="show('infoScreen')">
+</div>
+
+<!-- PETUNJUK -->
+<div id="guideScreen" class="screen">
+<div class="guideCard">
+<h2>PETUNJUK PERMAINAN</h2>
+<p>1. Pilih kelas sesuai tingkat soal.</p>
+<p>2. Dua pemain menjawab soal secara bersamaan.</p>
+<p>3. Jawaban benar menarik tali ke arah pemain.</p>
+<p>4. Jika tali melewati batas, permainan selesai.</p>
+<p>5. Skor tertinggi menjadi pemenang.</p>
+<br><br>
+<button onclick="show('startScreen')" 
+style="padding:15px 40px;font-size:18px;border-radius:15px;background:gold;border:none;cursor:pointer;font-weight:bold;">
+KEMBALI
+</button>
+</div>
+</div>
+
+<!-- CLASS -->
+<div id="classScreen" class="screen">
+<img src="assets/pilih_kelas.png" id="judulKelas">
+<img src="assets/k3.png" id="k3" class="kelasBtn" onclick="setClass(3)">
+<img src="assets/k4.png" id="k4" class="kelasBtn" onclick="setClass(4)">
+<img src="assets/k5.png" id="k5" class="kelasBtn" onclick="setClass(5)">
+<img src="assets/k6.png" id="k6" class="kelasBtn" onclick="setClass(6)">
+</div>
+
+<!-- GAME -->
+<div id="gameScreen" class="screen">
+<img src="assets/anak_kiri.png" id="anakKiri" class="player">
+<img src="assets/tali.png" id="rope">
+<img src="assets/anak_kanan.png" id="anakKanan" class="player">
+
+<div class="splitContainer">
+<div class="playerArea">
+<h3>PLAYER 1</h3>
+<div class="question" id="q1"></div>
+<div class="options" id="opt1"></div>
+</div>
+<div class="playerArea">
+<h3>PLAYER 2</h3>
+<div class="question" id="q2"></div>
+<div class="options" id="opt2"></div>
+</div>
+</div>
+</div>
+
+<!-- WIN -->
+<div id="winScreen" class="screen">
+<img src="assets/judul.png" id="judulMenang" onclick="show('startScreen')">
+<div id="winnerText"></div>
+<div id="score1" class="scoreTeam"></div>
+<div id="score2" class="scoreTeam"></div>
+<img src="assets/btn_playagain.png" id="playAgain" class="winBtn" onclick="playAgain()">
+
+<img src="assets/btn_exit.png" id="exitGame" class="winBtn" onclick="exitGame()">
+</div>
+
+<!-- INFO -->
+<div id="infoScreen" class="screen">
+<div class="infoCard">
+<img src="assets/kemas.png" id="fotoKemas">
+<h2>KEMAS SUDIRMAN</h2>
+<p>Duta Teknologi Kemendikdasmen</p>
+<p>Guru Pejuang Digital</p>
+<p>Narasumber Digitalisasi Pembelajaran</p>
+<p>Guru PAIdBP SD Negeri 51/IX Desa Setiris</p>
+<br>
+<p><b>TARTAM SINEMATIK PRO+</b></p>
+<p>Game edukasi tarik tambang berbasis soal Pendidikan Agama Islam & Budi Pekerti.</p>
+<br>
+<button onclick="show('startScreen')" 
+style="padding:12px 35px;font-size:16px;border-radius:12px;background:gold;border:none;cursor:pointer;font-weight:bold;">
+KEMBALI
+</button>
+</div>
+</div>
+
+<script src="soal_kelas3.js"></script>
+<script src="soal_kelas4.js"></script>
+<script src="soal_kelas5.js"></script>
+<script src="soal_kelas6.js"></script>
+
+<script>
+let ropePosition=0,maxPull=300,step=20
+let lock=false,gameOver=false,index=0
+let score1=0,score2=0
+let qSet1=[],qSet2=[]
+let selectedClass=3
+let audioEnabled=true
+
+function show(id){
+document.querySelectorAll('.screen').forEach(s=>{
+s.classList.remove('active')
+s.style.display="none"
+})
+let target=document.getElementById(id)
+target.classList.add('active')
+target.style.display="block"
+}
+
+
+function toggleAudio(){
+audioEnabled=!audioEnabled
+let bgm=document.getElementById("bgm")
+audioEnabled?bgm.play().catch(()=>{}):bgm.pause()
+}
+
+function toggleFullScreen(){
+if(!document.fullscreenElement)
+document.documentElement.requestFullscreen()
+else document.exitFullscreen()
+}
+
+function goHome(){resetGame();show("startScreen")}
+function resetGame(){ropePosition=0;score1=0;score2=0;index=0;lock=false;gameOver=false;updatePosition()}
+
+function setClass(k){
+selectedClass=k
+resetGame()
+if(!window.BANK_SOAL||!window.BANK_SOAL[k]){alert("Soal belum tersedia!");return}
+let all=[...window.BANK_SOAL[k]]
+all.sort(()=>Math.random()-0.5)
+qSet1=all.slice(0,15)
+qSet2=all.slice(15,30)
+show("gameScreen")
+if(audioEnabled)document.getElementById("bgm").play().catch(()=>{})
+loadQuestion()
+}
+
+function loadQuestion(){
+if(gameOver)return
+if(index>=15){endGame();return}
+render(qSet1[index],"q1","opt1",1)
+render(qSet2[index],"q2","opt2",2)
+}
+
+function render(data,qid,oid,player){
+document.getElementById(qid).innerText=data.q
+let box=document.getElementById(oid)
+box.innerHTML=""
+data.options.forEach((t,i)=>{
+let b=document.createElement("button")
+b.innerText=t
+b.onclick=()=>answer(player,i,data.correct)
+box.appendChild(b)
+})
+}
+
+function answer(player,i,c){
+if(lock||gameOver)return
+lock=true
+if(player==1){i==c?(ropePosition-=step,score1++):ropePosition+=step}
+else{i==c?(ropePosition+=step,score2++):ropePosition-=step}
+updatePosition()
+if(Math.abs(ropePosition)>=maxPull){endGame();return}
+index++
+setTimeout(()=>{lock=false;loadQuestion()},600)
+}
+
+function updatePosition(){
+document.getElementById("rope").style.transform=`translateX(${ropePosition}px)`
+document.getElementById("anakKiri").style.transform=`translateX(${ropePosition}px)`
+document.getElementById("anakKanan").style.transform=`translateX(${ropePosition}px)`
+}
+
+function endGame(){
+gameOver=true
+lock=true
+let winner="SERI!"
+if(score1>score2)winner="PLAYER 1 MENANG!"
+if(score2>score1)winner="PLAYER 2 MENANG!"
+document.getElementById("score1").innerText=score1
+document.getElementById("score2").innerText=score2
+document.getElementById("winnerText").innerText=winner
+show("winScreen")
+for(let i=0;i<6;i++){
+setTimeout(()=>{
+confetti({particleCount:200,spread:140,origin:{y:0.6}})
+},i*300)
+}
+}
+
+function playAgain(){setClass(selectedClass)}
+function exitGame(){location.reload()}
+</script>
+
+</body>
+</html>
